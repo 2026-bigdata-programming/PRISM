@@ -1,0 +1,44 @@
+# PRISM 설정 파일. 전처리 / 특징추출 / 학습 파라미터를 한 곳에서 관리.
+
+dataset: Sports_and_Outdoors        # 처리할 카테고리 이름 (파일 prefix)
+
+paths:
+  raw_dir: data/raw                 # 원본 .jsonl.gz
+  processed_dir: data/processed     # 중간 산출물 + 최종 parquet
+  images_dir: data/images           # 다운로드한 리뷰 이미지
+
+# 1) 원본 로드 / 필터링 / 텍스트 정제 (src/data.py)
+preprocess:
+  verified_only: true
+  require_images: true
+  require_text: true
+  min_user_count: 5                 # user 5-core (item 5-core 미사용)
+  image_quantile_cutoff: 0.99       # 리뷰당 이미지 개수 상위 1% 제거
+  do_lower: true                    # roberta-base는 cased지만 실험상 소문자화 사용
+
+# 2) RoBERTa 텍스트 임베딩 (src/roberta.py)
+roberta:
+  model_ckpt: roberta-base
+  max_length: 512
+  batch_size: 32
+  chunk_size: 30000                 # 청크 단위 저장(중단/재개)
+
+# 3) VGG16 이미지 특징 (src/vgg.py)
+vgg:
+  batch_size: 32
+  resize: 256
+  crop: 224
+  feature_dim: 4096
+
+# 4) 학습 / 평가 (main.py)
+train:
+  id_dim: 64
+  dropout: 0.1
+  learning_rate: 0.0001
+  batch_size: 16
+  epochs: 100
+  gmu_dim: 768
+  seed: 42
+  test_size_temp: 0.3               # train : (val+test) = 7 : 3
+  test_size_val: 0.6667             # (val+test) 내 test 비율 → val:test = 1:2
+  save_dir: results
