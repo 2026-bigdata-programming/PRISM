@@ -52,6 +52,11 @@ The per-review image set is summarized into a single vector through **masked Att
 │   ├── roberta.py               # RoBERTa text feature extractor
 │   └── vgg.py                   # VGG-16 multi-image feature extractor
 │
+├── ablation/                    # Ablation study (notebooks + shared.py; independent of main.py)
+│   ├── shared.py
+│   ├── run.py
+│   ├── results/                 # *_metrics.json (gitignored)
+│   └── notebooks/               # 01~05 ablations + 00 summarize
 ├── main.py                      # Entry point for training and evaluation
 ├── requirements.txt             # Python package dependencies
 ├── LICENSE                      # MIT License
@@ -192,6 +197,19 @@ The script will:
 3. Build the PRISM model and compile it (MSE + Adam).
 4. Train with early stopping on the validation set.
 5. Report **MAE**, **MSE**, **RMSE**, and **MAPE** on the held-out test split, saving them to `results/prism_metrics.json`.
+
+## Ablation Study
+
+Baseline comparisons (text-only, first image, mean/max/attention pooling) live under **`ablation/`** and do not modify `main.py`.
+
+```bash
+# CLI
+python -m ablation.run --name mean --dataset Sports_and_Outdoors
+
+# or open ablation/notebooks/0X_*.ipynb from the repo root
+```
+
+See [ablation/README.md](ablation/README.md) for experiment definitions and run instructions.
 
 ## Citation
 

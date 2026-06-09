@@ -8,6 +8,8 @@ data/images/*
 
 # 결과
 results/
+ablation/results/*
+!ablation/results/.gitkeep
 *.parquet
 *.pkl
 *.jsonl.gz
